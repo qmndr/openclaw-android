@@ -39,9 +39,8 @@ class EnvironmentBuilderTest {
     }
 
     @Test
-    fun `LD_LIBRARY_PATH is set`() {
-        assertNotNull(env["LD_LIBRARY_PATH"])
-        assertTrue(env["LD_LIBRARY_PATH"]!!.contains("/usr/lib"))
+    fun `LD_LIBRARY_PATH is not set`() {
+        org.junit.jupiter.api.Assertions.assertNull(env["LD_LIBRARY_PATH"])
     }
 
     @Test

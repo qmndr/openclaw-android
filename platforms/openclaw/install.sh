@@ -65,6 +65,16 @@ fi
 
 mkdir -p "$HOME/.openclaw"
 
+# sharp WASM fallback (prebuilt native binaries don't load on Android)
+# Install BEFORE running openclaw update to prevent SIGSEGV when it tries to load native sharp
+if [ -d "$OPENCLAW_DIR/node_modules/sharp" ]; then
+    if ! node -e "require('$OPENCLAW_DIR/node_modules/sharp')" 2>/dev/null; then
+        echo ""
+        echo "Installing sharp WebAssembly runtime..."
+        (cd "$OPENCLAW_DIR" && npm install @img/sharp-wasm32 --force --no-audit --no-fund 2>&1 | tail -3) || true
+    fi
+fi
+
 echo ""
 echo "Running: openclaw update"
 echo "  (This includes building native modules and may take 5-10 minutes)"

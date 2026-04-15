@@ -24,7 +24,6 @@ object EnvironmentBuilder {
             val localBin = "${home.absolutePath}/.local/bin"
             val prefixBin = "${prefix.absolutePath}/bin"
             put("PATH", "$nodeBin:$localBin:$prefixBin:$prefixBin/applets")
-            put("LD_LIBRARY_PATH", "${prefix.absolutePath}/lib")
 
             // libtermux-exec path conversion (§2.2.4)
             // The bootstrap binaries have hardcoded /data/data/com.termux/... paths.
@@ -41,8 +40,6 @@ object EnvironmentBuilder {
             // Tell libtermux-exec where the current app data dir is
             val appDataDir = filesDir.parentFile?.absolutePath ?: filesDir.absolutePath
             put("TERMUX_APP__DATA_DIR", appDataDir)
-            // Tell libtermux-exec the OLD path to match against and rewrite
-            put("TERMUX_APP__LEGACY_DATA_DIR", "/data/data/com.termux")
             // put("TERMUX_EXEC__LOG_LEVEL", "2") // Uncomment to debug libtermux-exec
 
             // apt/dpkg (§2.2.3)

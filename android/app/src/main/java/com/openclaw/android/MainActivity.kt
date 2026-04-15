@@ -91,6 +91,11 @@ class MainActivity : AppCompatActivity() {
                 bootstrapManager.applyScriptUpdate()
                 prefs.edit().putInt("versionCode", currentVersionCode).apply()
             }
+
+            // Clear WebView cache completely on version upgrade to prevent stale UI bugs
+            if (currentVersionCode > savedVersionCode) {
+                binding.webView.clearCache(true)
+            }
         }
         if (isInstalled) {
             showTerminal()

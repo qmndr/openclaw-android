@@ -438,6 +438,15 @@ fi
 # PyYAML (for .skill packaging)
 command -v python &>/dev/null && { python -c "import yaml" 2>/dev/null || pip install pyyaml -q || true; }
 
+# sharp WASM fallback (prebuilt native binaries don't load on Android)
+# Install BEFORE running openclaw update to prevent SIGSEGV when it tries to load native sharp
+if [ -d "$OPENCLAW_DIR/node_modules/sharp" ]; then
+    if ! node -e "require('$OPENCLAW_DIR/node_modules/sharp')" 2>/dev/null; then
+        echo "  Installing sharp WebAssembly runtime..."
+        (cd "$OPENCLAW_DIR" && npm install @img/sharp-wasm32 --force --no-audit --no-fund 2>&1 | tail -3) || true
+    fi
+fi
+
 # Run openclaw update (builds native modules like sharp)
 echo "  Running: openclaw update (this may take 5-10 minutes)..."
 openclaw update || true
@@ -459,14 +468,6 @@ fi
 printf '#!%s/bin/bash\nexit 0\n' "$PREFIX" > "$PREFIX/bin/systemctl"
 chmod +x "$PREFIX/bin/systemctl"
 
-# sharp WASM fallback (prebuilt native binaries don't load on Android)
-if [ -d "$OPENCLAW_DIR/node_modules/sharp" ]; then
-    if ! node -e "require('$OPENCLAW_DIR/node_modules/sharp')" 2>/dev/null; then
-        echo "  Installing sharp WebAssembly runtime..."
-        (cd "$OPENCLAW_DIR" && npm install @img/sharp-wasm32 --force --no-audit --no-fund 2>&1 | tail -3) || true
-    fi
-fi
-
 echo -e "  ${GREEN}✓${NC} Patches applied"
 
 # ─── [6/7] Environment ──────────────────────
@@ -478,7 +479,6 @@ export PREFIX="$PREFIX"
 export HOME="$HOME"
 export TMPDIR="$TMPDIR"
 export PATH="$NODE_DIR/bin:\$PREFIX/bin:\$PATH"
-export LD_LIBRARY_PATH="$PREFIX/lib"
 export LD_PRELOAD="$PREFIX/lib/libtermux-exec.so"
 export TERMUX__PREFIX="$PREFIX"
 export TERMUX_PREFIX="$PREFIX"
